@@ -1,0 +1,170 @@
+{% extends "layout.html" %}
+
+{% block baslik %}Yeni Hasta Girişi{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+
+            <form method="POST" enctype="multipart/form-data">
+                
+    <h5 class="mb-3 text-primary border-bottom pb-2">Kişisel Bilgiler</h5>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <label class="form-label">Ad Soyad</label>
+            <input type="text" name="ad_soyad" class="form-control" value="{{ form_data.get('ad_soyad', '') }}" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">TC Kimlik</label>
+            <input type="text" name="tc_kimlik" class="form-control" value="{{ form_data.get('tc_kimlik', '') }}" minlength="11" maxlength="11" pattern="\d{11}" title="Lütfen 11 haneli geçerli bir TC giriniz" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Telefon</label>
+            <input type="text" name="telefon" class="form-control" value="{{ form_data.get('telefon', '') }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Doğum Yılı</label>
+            <input type="number" name="dogum_yili" class="form-control" placeholder="Örn: 1998" min="1920" max="2026" value="{{ form_data.get('dogum_yili', '') }}">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label fw-bold text-danger">Teslimat Tarihi</label>
+            <input type="date" name="teslimat_tarihi" class="form-control" value="{{ form_data.get('teslimat_tarihi', '') }}" required>
+        </div>
+    </div>
+
+    <h5 class="mb-3 text-primary border-bottom pb-2">Ürün ve Ölçü Bilgileri</h5>
+    
+    <div class="row g-3 mb-3 p-3 bg-white border border-success rounded shadow-sm">
+        <h6 class="text-success fw-bold mb-0"><i class="fa-solid fa-wallet"></i> Ödeme / Bakiye Bilgisi</h6>
+        <div class="col-md-6">
+            <label class="form-label small text-muted">Anlaşılan Toplam Tutar (₺)</label>
+            <div class="input-group">
+                <input type="number" name="toplam_tutar" class="form-control fw-bold" placeholder="Örn: 15000" value="{{ form_data.get('toplam_tutar', '') }}">
+                <span class="input-group-text bg-light border-start-0">₺</span>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label small text-muted">Alınan Peşinat (₺)</label>
+            <div class="input-group">
+                <input type="number" name="alinan_odeme" class="form-control text-success fw-bold" placeholder="Örn: 5000" value="{{ form_data.get('alinan_odeme', '') }}">
+                <span class="input-group-text bg-light border-start-0">₺</span>
+            </div>
+        </div>
+        <small class="text-muted" style="font-size: 11px;">* Kalan bakiye sistem tarafından otomatik hesaplanıp takip edilecektir.</small>
+    </div>
+    
+    <div class="mb-3">
+        <label class="form-label">Kategori Seçimi</label>
+        <select name="kategori" id="kategoriSecim" class="form-select form-select-lg" onchange="formDuzenle()">
+            <option value="Genel" {% if form_data.get('kategori') == 'Genel' %}selected{% endif %}>Seçiniz...</option>
+            <option value="Protez" {% if form_data.get('kategori') == 'Protez' %}selected{% endif %}>Protez (Alt/Üst Ekstremite)</option>
+            <option value="Tabanlık" {% if form_data.get('kategori') == 'Tabanlık' %}selected{% endif %}>Tabanlık</option>
+            <option value="Korse" {% if form_data.get('kategori') == 'Korse' %}selected{% endif %}>Korse</option>
+            <option value="AFO" {% if form_data.get('kategori') == 'AFO' %}selected{% endif %}>AFO (Yürüme Cihazı)</option>
+        </select>
+    </div>
+
+    <div id="alanProtez" class="kutu d-none p-3 bg-light border rounded mb-3">
+        <label class="form-label fw-bold text-primary">Protez Detayı / Amputasyon Seviyesi</label>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <h6 class="small text-muted border-bottom pb-1">Alt Ekstremite (Bacak)</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="alt_kategori" value="TT (Diz Altı Protezi)" {% if form_data.get('alt_kategori') == 'TT (Diz Altı Protezi)' %}checked{% endif %}>
+                    <label class="form-check-label">TT (Diz Altı)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="alt_kategori" value="TF (Diz Üstü Protezi)" {% if form_data.get('alt_kategori') == 'TF (Diz Üstü Protezi)' %}checked{% endif %}>
+                    <label class="form-check-label">TF (Diz Üstü)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="alt_kategori" value="Kalça Dezartikülasyonu" {% if form_data.get('alt_kategori') == 'Kalça Dezartikülasyonu' %}checked{% endif %}>
+                    <label class="form-check-label">Kalça Dezartikülasyonu</label>
+                </div>
+            </div>
+
+            <div class="col-md-6 border-start">
+                <h6 class="small text-muted border-bottom pb-1">Üst Ekstremite (Kol)</h6>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="alt_kategori" value="Transradial (Dirsek Altı)" {% if form_data.get('alt_kategori') == 'Transradial (Dirsek Altı)' %}checked{% endif %}>
+                    <label class="form-check-label">Transradial (Dirsek Altı)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="alt_kategori" value="Transhumeral (Dirsek Üstü)" {% if form_data.get('alt_kategori') == 'Transhumeral (Dirsek Üstü)' %}checked{% endif %}>
+                    <label class="form-check-label">Transhumeral (Dirsek Üstü)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="alt_kategori" value="Omuz Dezartikülasyonu" {% if form_data.get('alt_kategori') == 'Omuz Dezartikülasyonu' %}checked{% endif %}>
+                    <label class="form-check-label">Omuz Dezartikülasyonu</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="alanTabanlik" class="kutu d-none p-3 bg-light border rounded mb-3">
+        <div class="row">
+            <div class="col-md-4">
+                <label class="form-label fw-bold">Ayakkabı Numarası</label>
+                <input type="number" name="ayakkabi_no" class="form-control" placeholder="Örn: 42" value="{{ form_data.get('ayakkabi_no', '') }}">
+            </div>
+        </div>
+    </div>
+
+    <div id="alanAFO" class="kutu d-none p-3 bg-light border rounded mb-3">
+        <label class="form-label fw-bold">AFO Tipi</label>
+        <select name="alt_kategori" class="form-select">
+            <option value="Yaprak AFO" {% if form_data.get('alt_kategori') == 'Yaprak AFO' %}selected{% endif %}>Yaprak AFO</option>
+            <option value="Eklemli AFO" {% if form_data.get('alt_kategori') == 'Eklemli AFO' %}selected{% endif %}>Eklemli AFO</option>
+            <option value="Solid AFO" {% if form_data.get('alt_kategori') == 'Solid AFO' %}selected{% endif %}>Solid (Sabit) AFO</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Klinik Notlar / Bulgular</label>
+        <textarea name="notlar" class="form-control" rows="3" placeholder="Hastanın şikayetleri, ölçü notları...">{{ form_data.get('notlar', '') }}</textarea>
+    </div>
+
+    <div class="mb-4">
+        <label class="form-label">Dosya / Ölçü Formu / Fotoğraf</label>
+        <input type="file" name="resim" class="form-control">
+        <div class="form-text">Sadece .jpg, .png veya .pdf yükleyiniz.</div>
+    </div>
+
+    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+        <a href="/" class="btn btn-light">İptal</a>
+        <button type="submit" class="btn btn-primary px-5"><i class="fa-solid fa-save"></i> Kaydet</button>
+    </div>
+
+</form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function formDuzenle() {
+        var secim = document.getElementById("kategoriSecim").value;
+        
+        // Önce tüm özel kutuları gizle
+        document.querySelectorAll('.kutu').forEach(el => el.classList.add('d-none'));
+        
+        // Seçime göre ilgili kutuyu aç
+        if (secim === "Protez") {
+            document.getElementById("alanProtez").classList.remove('d-none');
+        } else if (secim === "Tabanlık") {
+            document.getElementById("alanTabanlik").classList.remove('d-none');
+        } else if (secim === "AFO") {
+            document.getElementById("alanAFO").classList.remove('d-none');
+        }
+    }
+</script>
+
+{% endblock %}

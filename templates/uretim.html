@@ -1,0 +1,65 @@
+{% extends "layout.html" %}
+{% block baslik %}🏭 Atölye Üretim Listesi{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-end mb-3 d-print-none">
+    <button onclick="window.print()" class="btn btn-dark">
+        <i class="fa-solid fa-print me-2"></i> Listeyi Yazdır
+    </button>
+</div>
+
+<div class="card p-4 border-0 shadow-sm">
+    <div class="d-flex justify-content-between border-bottom pb-3 mb-3">
+        <h4 class="fw-bold">İŞ EMRİ LİSTESİ</h4>
+        <div class="text-end">
+            <small class="d-block text-muted">Tarih: {{ bugun }}</small>
+            <small class="d-block fw-bold text-danger">⚠️ Sadece 'Üretimde' ve 'Prova' aşamasındakiler</small>
+        </div>
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+            <tr>
+                <th>Teslim Tarihi</th>
+                <th>Hasta Adı</th>
+                <th>Yapılacak İş (Kategori)</th>
+                <th>Detaylar / Teknik Notlar</th>
+                <th>Durum</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for h in hastalar %}
+            <tr>
+                <td class="fw-bold {{ 'bg-danger text-white' if h.teslimat_tarihi <= bugun|string else '' }}">
+                    {{ h.teslimat_tarihi }}
+                </td>
+                <td>{{ h.ad_soyad }}</td>
+                <td>
+                    <strong>{{ h.kategori }}</strong><br>
+                    <small>{{ h.alt_kategori or '' }}</small>
+                    {% if h.ayakkabi_no %}<br><small>No: {{ h.ayakkabi_no }}</small>{% endif %}
+                </td>
+                <td>{{ h.notlar or '-' }}</td>
+                <td>{{ h.durum }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-center">Şu an üretimde bekleyen iş yok.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="mt-4 pt-4 border-top text-center d-none d-print-block">
+        <p>Atölye Şefi Onayı: ____________________</p>
+    </div>
+</div>
+
+<style>
+@media print {
+    .sidebar, .d-print-none { display: none !important; }
+    .col-md-10 { width: 100% !important; padding: 0 !important; }
+    body { background-color: white; }
+    .card { box-shadow: none !important; }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+{% block baslik %}Teslim Edilen İşler{% endblock %}
+
+{% block content %}
+<form action="/toplu_arsivle" method="POST">
+    
+    <div class="d-flex justify-content-between mb-3">
+        <p class="text-muted mb-0">Buradaki kayıtlar başarıyla teslim edilmiş hastalardır. Tahsilat veya not eklemek için kalem ikonunu kullanın.</p>
+        <button type="submit" class="btn btn-outline-danger btn-sm shadow-sm" onclick="return confirm('Seçili olanları Arşive göndermek istediğinize emin misiniz?')">
+            <i class="fa-solid fa-trash-can"></i> Seçilileri Arşivle
+        </button>
+    </div>
+
+    <div class="card p-0 border-0 shadow-sm overflow-hidden">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="bg-light">
+                <tr class="text-secondary small">
+                    <th style="width: 40px; text-align: center;">
+                        <input class="form-check-input border-secondary" type="checkbox" id="tumunuSec">
+                    </th>
+                    <th>Hasta Adı</th>
+                    <th>TC / Tel</th>
+                    <th>Ürün</th>
+                    <th>Finans (Bakiye)</th>
+                    <th class="text-end pe-4">İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in hastalar %}
+                <tr class="bg-white">
+                    <td class="text-center">
+                        <input class="form-check-input border-secondary hasta-checkbox" type="checkbox" name="secilenler" value="{{ h.id }}">
+                    </td>
+                    <td class="fw-bold text-dark">{{ h.ad_soyad }}</td>
+                    <td class="text-muted small">{{ h.tc_kimlik }}<br><i class="fa-solid fa-phone fa-xs text-secondary"></i> {{ h.telefon }}</td>
+                    <td>{{ h.kategori }} <span class="badge bg-success ms-2">Teslim Edildi</span></td>
+                    <td>
+                        {% if (h.toplam_tutar - h.alinan_odeme) <= 0 %}
+                            <span class="text-success fw-bold"><i class="fa-solid fa-check"></i> Ödendi</span>
+                        {% else %}
+                            <span class="text-danger fw-bold"><i class="fa-solid fa-wallet"></i> Kalan: {{ h.toplam_tutar - h.alinan_odeme }} ₺</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end pe-3">
+                        <div class="btn-group">
+                            <a href="/guncelle/{{ h.id }}" class="btn btn-sm btn-light border" title="Dosyayı/Bakiyeyi Güncelle"><i class="fa-solid fa-pen text-primary"></i></a>
+                            <a href="https://wa.me/90{{ h.telefon }}" target="_blank" class="btn btn-sm btn-success text-white" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center py-4 text-muted">Henüz teslim edilmiş bir iş yok.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</form>
+
+<script>
+    document.getElementById('tumunuSec').addEventListener('change', function() {
+        var checkboxes = document.querySelectorAll('.hasta-checkbox');
+        for (var checkbox of checkboxes) {
+            checkbox.checked = this.checked;
+        }
+    });
+</script>
+{% endblock %}

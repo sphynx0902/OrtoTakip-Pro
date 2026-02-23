@@ -1,0 +1,195 @@
+{% extends "layout.html" %}
+
+{% block baslik %}Güncel Hasta Listesi{% endblock %}
+
+{% block content %}
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><h6 class="mb-0 opacity-75">Bekleyen Teslimat</h6><h2 class="fw-bold mt-2">{{ istatistik.toplam_bekleyen }}</h2></div>
+                <i class="fa-solid fa-truck-fast fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><h6 class="mb-0 opacity-75">Acil (≤ 2 Gün)</h6><h2 class="fw-bold mt-2">{{ istatistik.acil }}</h2></div>
+                <i class="fa-solid fa-triangle-exclamation fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white p-3 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0 opacity-75">Üretimdeki Tabanlık</h6>
+                    <h2 class="fw-bold mt-2">{{ istatistik.toplam_tabanlik }}</h2>
+                </div>
+                <i class="fa-solid fa-shoe-prints fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="d-grid gap-2">
+            <a href="/ekle" class="btn btn-primary h-100 d-flex align-items-center justify-content-center shadow-sm"><i class="fa-solid fa-plus me-2"></i> YENİ HASTA KAYDI</a>
+        </div>
+    </div>
+</div>
+<div class="d-flex justify-content-between align-items-end mb-3 mt-4">
+    <h5 class="fw-bold text-dark mb-0">Aktif İşler</h5>
+    <div class="btn-group shadow-sm">
+        <a href="/?sirala=yeni" class="btn btn-sm btn-light border"><i class="fa-solid fa-arrow-down-short-wide text-primary"></i> En Yeni Eklenen</a>
+        <a href="/?sirala=acil" class="btn btn-sm btn-light border"><i class="fa-solid fa-clock text-danger"></i> Teslimatı Yaklaşan</a>
+    </div>
+</div>
+<div class="card p-0 shadow border-0 overflow-hidden mt-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="hastaTablosu">
+            <thead class="bg-light">
+                <tr class="text-secondary small text-uppercase">
+                    <th style="width: 50px;">Dosya</th>
+                    <th style="width: 200px;">Hasta Adı Soyadı</th>
+                    <th style="width: 130px;">TC Kimlik</th>
+                    <th style="width: 150px;">Telefon</th> 
+                    <th style="width: 150px;">Kategori</th>
+                    <th>Durum</th>
+                    <th>Teslimat</th>
+                    <th class="text-end">İşlemler</th>
+                </tr>
+                <tr class="bg-white border-bottom">
+                    <td></td>
+                    <td class="p-2"><input type="text" id="araIsim" onkeyup="tabloFiltrele()" class="form-control form-control-sm border-primary" placeholder="İsimle ara..."></td>
+                    <td class="p-2"><input type="text" id="araTC" onkeyup="tabloFiltrele()" class="form-control form-control-sm border-primary" placeholder="TC ile ara..."></td>
+                    <td class="p-2"><input type="text" id="araTel" onkeyup="tabloFiltrele()" class="form-control form-control-sm border-primary" placeholder="Tel ile ara..."></td>
+                    <td class="p-2">
+                        <select id="araKategori" onchange="tabloFiltrele()" class="form-select form-select-sm border-primary">
+                            <option value="">Tümü</option>
+                            <option value="Protez">Protez</option>
+                            <option value="Tabanlık">Tabanlık</option>
+                            <option value="Korse">Korse</option>
+                            <option value="AFO">AFO</option>
+                        </select>
+                    </td>
+                    <td colspan="3"></td>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in hastalar %}
+                <tr>
+                    <td class="text-center">
+                        {% if h.resim_yolu %}
+                            <a href="{{ url_for('static', filename='uploads/' + h.resim_yolu) }}" target="_blank">
+                                <img src="{{ url_for('static', filename='uploads/' + h.resim_yolu) }}" width="35" height="35" class="rounded-circle border">
+                            </a>
+                        {% else %}
+                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center text-muted mx-auto" style="width: 35px; height: 35px;"><i class="fa-solid fa-user"></i></div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="fw-bold text-dark d-flex align-items-center gap-2">
+    {{ h.ad_soyad }}
+    {% if h.notlar %}
+    <i class="fa-solid fa-note-sticky text-warning fs-5" style="cursor:help;" data-bs-toggle="tooltip" data-bs-placement="right" title="{{ h.notlar }}"></i>
+    {% endif %}
+
+</div>
+{% if h.toplam_tutar > 0 %}
+    <div class="mt-1">
+        {% if h.kalan_bakiye > 0 %}
+            <span class="badge bg-danger text-white"><i class="fa-solid fa-wallet"></i> Kalan: {{ h.kalan_bakiye }} ₺</span>
+        {% else %}
+            <span class="badge bg-success text-white"><i class="fa-solid fa-check-double"></i> Ücret Ödendi</span>
+        {% endif %}
+    </div>
+{% endif %}
+                            
+                    </td>
+                    <td class="text-muted font-monospace">{{ h.tc_kimlik }}</td>
+                    <td class="text-muted font-monospace">{{ h.telefon }}</td>
+                    <td>
+                        <span class="badge bg-secondary">{{ h.kategori }}</span>
+                        {% if h.ayakkabi_no %}<div class="small text-primary fw-bold mt-1">No: {{ h.ayakkabi_no }}</div>{% endif %}
+                    </td>
+                    <td>
+                        {% if h.durum == 'Teslim Edildi' %}
+                            <span class="badge bg-success px-3 py-2"><i class="fa-solid fa-check-double"></i> Teslim Edildi</span>
+                        {% elif h.durum == 'Üretimde' %}
+                            <span class="badge bg-warning text-dark"><i class="fa-solid fa-hammer"></i> Atölyede</span>
+                        {% elif h.durum == 'Prova' %}
+                            <span class="badge bg-info text-dark"><i class="fa-solid fa-shoe-prints"></i> Prova Bekliyor</span>
+                        {% else %}
+                            <span class="badge bg-light text-dark border">Ölçü Alındı</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if h.durum == 'Teslim Edildi' %}
+                            <div class="text-success small fw-bold"><i class="fa-solid fa-check"></i> İşlem Tamam</div>
+                        {% else %}
+                            <div class="{{ 'text-danger fw-bold' if h.kalan_gun <= 2 and h.kalan_gun >= 0 else 'text-dark' }}">
+                                {{ h.teslimat_tarihi }}
+                                <div class="small opacity-75">
+                                    {% if h.kalan_gun < 0 %}Teslimat Geçti
+                                    {% elif h.kalan_gun == 0 %}BUGÜN!
+                                    {% else %}{{ h.kalan_gun }} gün var{% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+                    </td>
+                        <td class="text-end">
+    <div class="btn-group">
+        {% if h.durum != 'Teslim Edildi' %}
+        <a href="/hizli_teslim/{{ h.id }}" class="btn btn-sm btn-primary text-white" title="Hızlı Teslim Et" onclick="return confirm('Bu işi Teslim Edildi olarak işaretlemek istiyor musunuz?')">
+            <i class="fa-solid fa-check-double"></i>
+        </a>
+        {% endif %}
+
+        <a href="/guncelle/{{ h.id }}" class="btn btn-sm btn-light border" title="Durum / Not Güncelle"><i class="fa-solid fa-pen"></i></a>
+        <a href="https://wa.me/90{{ h.telefon }}" target="_blank" class="btn btn-sm btn-success text-white" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+    </div>
+</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function tabloFiltrele() {
+    var inputIsim = document.getElementById("araIsim").value.toUpperCase();
+    var inputTC = document.getElementById("araTC").value.toUpperCase();
+    var inputTel = document.getElementById("araTel").value.toUpperCase();
+    var inputKategori = document.getElementById("araKategori").value.toUpperCase();
+    
+    var tablo = document.getElementById("hastaTablosu");
+    var satirlar = tablo.getElementsByTagName("tr");
+
+    for (var i = 2; i < satirlar.length; i++) {
+        var tdIsim = satirlar[i].getElementsByTagName("td")[1];
+        var tdTC = satirlar[i].getElementsByTagName("td")[2];
+        var tdTel = satirlar[i].getElementsByTagName("td")[3];
+        var tdKategori = satirlar[i].getElementsByTagName("td")[4];
+
+        if (tdIsim && tdTC && tdTel && tdKategori) {
+            var txtIsim = tdIsim.textContent || tdIsim.innerText;
+            var txtTC = tdTC.textContent || tdTC.innerText;
+            var txtTel = tdTel.textContent || tdTel.innerText;
+            var txtKategori = tdKategori.textContent || tdKategori.innerText;
+
+            if (txtIsim.toUpperCase().indexOf(inputIsim) > -1 && 
+                txtTC.toUpperCase().indexOf(inputTC) > -1 && 
+                txtTel.toUpperCase().indexOf(inputTel) > -1 && 
+                txtKategori.toUpperCase().indexOf(inputKategori) > -1) {
+                satirlar[i].style.display = "";
+            } else {
+                satirlar[i].style.display = "none";
+            }
+        }       
+    }
+}
+</script>
+
+{% endblock %}

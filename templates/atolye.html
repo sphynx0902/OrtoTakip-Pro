@@ -1,0 +1,156 @@
+{% extends "layout.html" %}
+{% block baslik %}Atölye Üretim Bandı{% endblock %}
+
+{% block content %}
+<div class="row flex-nowrap overflow-auto pb-4" style="min-height: 75vh; margin-right: -10px;">
+    
+    <div class="col-12 col-md-3" style="min-width: 300px; max-width: 350px;">
+        <div class="bg-white rounded-3 shadow-sm p-3 border-top border-4" style="border-color: #94a3b8 !important;">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h6 class="fw-bold mb-0 text-secondary"><i class="fa-solid fa-calendar-check me-2"></i>Günlük Ajanda</h6>
+            </div>
+            
+            <form action="/ajanda_ekle" method="POST" class="mb-3">
+                <input type="date" name="tarih" class="form-control form-control-sm bg-light border-0 mb-2" value="{{ bugun }}" required>
+                <div class="input-group input-group-sm">
+                    <input type="text" name="gorev" class="form-control bg-light border-0" placeholder="Görev ekle..." required>
+                    <button type="submit" class="btn btn-secondary"><i class="fa-solid fa-plus"></i></button>
+                </div>
+            </form>
+
+            <div class="d-flex flex-column gap-2">
+                {% for a in ajanda %}
+                <div class="p-2 bg-light rounded d-flex justify-content-between align-items-center border-start border-3 border-secondary">
+                    <div>
+                        <small class="text-muted d-block" style="font-size: 11px;"><i class="fa-regular fa-clock"></i> {{ a.tarih }}</small>
+                        <span class="small fw-medium text-dark">{{ a.gorev }}</span>
+                    </div>
+                    <a href="/ajanda_tamamla/{{ a.id }}" class="btn btn-sm text-success p-1"><i class="fa-solid fa-circle-check fs-5"></i></a>
+                </div>
+                {% else %}
+                <div class="text-center text-muted small py-2">Görev yok.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-3" style="min-width: 300px; max-width: 350px;">
+        <div class="bg-white rounded-3 shadow-sm p-3 border-top border-4" style="border-color: #f59e0b !important;">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-hammer text-warning me-2"></i>Üretim</h6>
+                <span class="badge bg-light text-dark border">{{ agir_uretim|length }}</span>
+            </div>
+            
+            <div class="d-flex flex-column gap-3">
+                {% for h in agir_uretim %}
+                <div class="card border-0 bg-light p-3 position-relative shadow-sm">
+                    <a href="/guncelle/{{ h.id }}" class="position-absolute top-0 end-0 mt-2 me-2 text-secondary hover-primary"><i class="fa-solid fa-pen-to-square"></i></a>
+                    <h6 class="fw-bold mb-1 fs-6 pe-3 text-dark">{{ h.ad_soyad }}</h6>
+                    <small class="text-muted mb-2 d-block"><i class="fa-solid fa-phone fa-xs"></i> {{ h.telefon }}</small>
+                    
+                    <div class="mb-1">
+                        <span class="badge bg-secondary">{{ h.kategori }}</span>
+                        {% if h.alt_kategori %}<span class="badge bg-white text-secondary border">{{ h.alt_kategori }}</span>{% endif %}
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mt-3 pt-2 border-top">
+                        <small class="text-muted" style="font-size: 11px;"><i class="fa-solid fa-ruler-combined"></i> {{ h.kayit_tarihi[-2:] }}/{{ h.kayit_tarihi[5:7] }}</small>
+                        <small class="fw-bold text-danger" style="font-size: 11px;"><i class="fa-solid fa-flag-checkered"></i> {{ h.teslimat_tarihi[-2:] }}/{{ h.teslimat_tarihi[5:7] }}</small>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center text-muted small py-3">Üretimde iş yok.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-3" style="min-width: 300px; max-width: 350px;">
+        <div class="bg-white rounded-3 shadow-sm p-3 border-top border-4" style="border-color: #3b82f6 !important;">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-shoe-prints text-primary me-2"></i>Tabanlık</h6>
+                <span class="badge bg-light text-dark border">{{ tabanlik|length }}</span>
+            </div>
+            
+            <div class="d-flex flex-column gap-3">
+                {% for h in tabanlik %}
+                <div class="card border-0 bg-light p-3 position-relative shadow-sm">
+                    <a href="/guncelle/{{ h.id }}" class="position-absolute top-0 end-0 mt-2 me-2 text-secondary"><i class="fa-solid fa-pen-to-square"></i></a>
+                    <h6 class="fw-bold mb-1 fs-6 pe-3 text-dark">{{ h.ad_soyad }}</h6>
+                    <small class="text-muted mb-2 d-block"><i class="fa-solid fa-phone fa-xs"></i> {{ h.telefon }}</small>
+                    
+                    <div class="mb-1"><span class="badge bg-primary px-2">No: {{ h.ayakkabi_no }}</span></div>
+                    
+                    <div class="d-flex justify-content-between align-items-end mt-3 pt-2 border-top">
+                        <div>
+                            <small class="text-muted d-block" style="font-size: 11px;"><i class="fa-solid fa-ruler-combined"></i> {{ h.kayit_tarihi[-2:] }}/{{ h.kayit_tarihi[5:7] }}</small>
+                            <small class="fw-bold text-danger d-block" style="font-size: 11px;"><i class="fa-solid fa-flag-checkered"></i> {{ h.teslimat_tarihi[-2:] }}/{{ h.teslimat_tarihi[5:7] }}</small>
+                        </div>
+                        
+                        <div class="d-flex gap-1">
+                            <a href="/arandi_isaretle/{{ h.id }}" class="btn btn-sm {% if h.arandi %}btn-success{% else %}btn-outline-secondary{% endif %} rounded-pill px-2 py-0 d-flex align-items-center" title="Arama Durumunu Değiştir" style="font-size: 11px;">
+                                {% if h.arandi %}<i class="fa-solid fa-check me-1"></i> Arandı{% else %}<i class="fa-solid fa-phone me-1"></i> Aranmadı{% endif %}
+                            </a>
+                            <a href="https://wa.me/90{{ h.telefon }}" target="_blank" class="btn btn-sm btn-outline-success bg-white rounded-circle p-1" title="WhatsApp'tan Yaz">
+                                <i class="fa-brands fa-whatsapp fs-6"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+                {% else %}
+                <div class="text-center text-muted small py-3">Tabanlık işi yok.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-3" style="min-width: 300px; max-width: 350px;">
+        <div class="bg-white rounded-3 shadow-sm p-3 border-top border-4" style="border-color: #10b981 !important;">
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-handshake text-success me-2"></i>Prova Bekleyen</h6>
+                <span class="badge bg-light text-dark border">{{ teslimat|length }}</span>
+            </div>
+            
+            <div class="d-flex flex-column gap-3">
+                {% for h in teslimat %}
+                    {% if h.kategori != 'Tabanlık' %}
+                    <div class="card border-0 bg-light p-3 position-relative shadow-sm border-start border-4 {% if h.kategori == 'Protez' %}border-danger{% elif h.kategori == 'Korse' %}border-info{% else %}border-secondary{% endif %}">
+                        
+                        <a href="/guncelle/{{ h.id }}" class="position-absolute top-0 end-0 mt-2 me-2 text-secondary"><i class="fa-solid fa-pen-to-square"></i></a>
+                        
+                        <h6 class="fw-bold mb-1 fs-6 pe-4 text-dark">{{ h.ad_soyad }}</h6>
+                        <small class="text-muted mb-2 d-block"><i class="fa-solid fa-phone fa-xs"></i> {{ h.telefon }}</small>
+                        
+                        <div class="mb-1 d-flex flex-column align-items-start gap-1">
+                            <span class="badge bg-dark px-2"><i class="fa-solid fa-tag fa-xs me-1"></i>{{ h.kategori }}</span>
+                            {% if h.alt_kategori %}<span class="badge bg-white text-dark border px-2"><i class="fa-solid fa-angle-right fa-xs me-1"></i>{{ h.alt_kategori }}</span>{% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-end mt-2 pt-2 border-top">
+                            <div>
+                                <small class="text-muted d-block" style="font-size: 11px;"><i class="fa-solid fa-ruler-combined"></i> {{ h.kayit_tarihi[-2:] }}/{{ h.kayit_tarihi[5:7] }}</small>
+                                <small class="fw-bold text-success d-block" style="font-size: 11px;"><i class="fa-solid fa-calendar-check"></i> {{ h.teslimat_tarihi[-2:] }}/{{ h.teslimat_tarihi[5:7] }}</small>
+                            </div>
+                            
+                            <div class="d-flex gap-1">
+                                <a href="/arandi_isaretle/{{ h.id }}" class="btn btn-sm {% if h.arandi %}btn-success{% else %}btn-outline-secondary{% endif %} rounded-pill px-2 py-0 d-flex align-items-center" title="Arama Durumunu Değiştir" style="font-size: 11px;">
+                                    {% if h.arandi %}<i class="fa-solid fa-check me-1"></i> Arandı{% else %}<i class="fa-solid fa-phone me-1"></i> Aranmadı{% endif %}
+                                </a>
+                                <a href="https://wa.me/90{{ h.telefon }}" target="_blank" class="btn btn-sm btn-outline-success bg-white rounded-circle p-1" title="WhatsApp'tan Yaz">
+                                    <i class="fa-brands fa-whatsapp fs-6"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    {% endif %}
+                {% else %}
+                <div class="text-center text-muted small py-3">Prova bekleyen ağır iş yok.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

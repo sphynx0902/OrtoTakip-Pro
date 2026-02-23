@@ -1,0 +1,41 @@
+{% extends "layout.html" %}
+{% block baslik %}Hasta Dosyası: {{ h.ad_soyad }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card p-4 shadow-sm">
+            <h5 class="text-primary border-bottom pb-2">📋 Hasta Bilgileri</h5>
+            <div class="row g-3 mt-2">
+                <div class="col-md-6"><strong>TC Kimlik:</strong> {{ h.tc_kimlik }}</div>
+                <div class="col-md-6"><strong>Telefon:</strong> {{ h.telefon }}</div>
+                <div class="col-md-6"><strong>Kategori:</strong> <span class="badge bg-secondary">{{ h.kategori }}</span></div>
+                <div class="col-md-6"><strong>Detay:</strong> {{ h.alt_kategori or '-' }}</div>
+                {% if h.ayakkabi_no %}<div class="col-md-6"><strong>Ayakkabı No:</strong> {{ h.ayakkabi_no }}</div>{% endif %}
+                <div class="col-md-12">
+                    <strong>Klinik Notlar:</strong>
+                    <div class="p-3 bg-light rounded mt-1 border">{{ h.notlar or 'Not girilmemiş.' }}</div>
+                </div>
+            </div>
+            <div class="mt-4">
+                <a href="/" class="btn btn-outline-dark">← Listeye Dön</a>
+                <a href="/guncelle/{{ h.id }}" class="btn btn-primary">Bilgileri Güncelle</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 shadow-sm text-center">
+            <h6 class="text-muted mb-3">📁 Ölçü Formu / Fotoğraf</h6>
+            {% if h.resim_yolu %}
+                <img src="{{ url_for('static', filename='uploads/' + h.resim_yolu) }}" class="img-fluid rounded border shadow-sm">
+                <a href="{{ url_for('static', filename='uploads/' + h.resim_yolu) }}" target="_blank" class="btn btn-sm btn-link mt-2">Tam Boyut Aç</a>
+            {% else %}
+                <div class="alert alert-secondary py-5">
+                    <i class="fa-solid fa-image fa-3x mb-3"></i><br>Dosya Yüklenmemiş
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+# Veritabanı dosyaları (Gerçek veriler internete sızmasın)
+*.db
+*.sqlite3
+
+# Hasta fotoğrafları ve yüklenen dosyalar
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Python önbellek dosyaları (Gereksiz kalabalık yapmasın)
+__pycache__/
+*.pyc
+venv/
