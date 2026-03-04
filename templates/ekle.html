@@ -3,6 +3,45 @@
 {% block baslik %}Yeni Hasta Girişi{% endblock %}
 
 {% block content %}
+<style>
+@media (max-width: 767px) {
+    /* Stack form columns on mobile */
+    .row.g-3 > .col-md-6,
+    .row.g-3 > .col-md-4 {
+        width: 100%;
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    /* Full width buttons on mobile */
+    .d-grid.gap-2.d-md-flex .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Reduce card padding */
+    .card {
+        padding: 1rem !important;
+    }
+
+    /* Form labels */
+    .form-label {
+        font-size: 0.9rem;
+        margin-bottom: 0.25rem;
+    }
+
+    /* Radio button sections */
+    .kutu .row {
+        flex-direction: column;
+    }
+
+    .kutu .col-md-6 {
+        width: 100%;
+        border: none !important;
+        padding: 0.5rem 0;
+    }
+}
+</style>
 <div class="row justify-content-center">
     <div class="col-lg-8">
         <div class="card p-4">

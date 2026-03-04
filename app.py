@@ -5,7 +5,8 @@ from datetime import datetime, timedelta
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-app.secret_key = "gizli_anahtar_mülakat_için" 
+# Use environment variable in production, fallback to default for development
+app.secret_key = os.environ.get('SECRET_KEY', 'gizli_anahtar_mülakat_için') 
 
 UPLOAD_FOLDER = 'static/uploads' 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'pdf'}

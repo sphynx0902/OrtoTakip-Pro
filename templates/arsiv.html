@@ -2,6 +2,24 @@
 {% block baslik %}🗄️ Pasif Dosya Arşivi{% endblock %}
 
 {% block content %}
+<style>
+@media (max-width: 767px) {
+    /* Hide TC column on mobile */
+    .table thead th:nth-child(2),
+    .table tbody td:nth-child(2) {
+        display: none;
+    }
+
+    /* Stack buttons */
+    .btn-group {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .btn-group .btn {
+        width: 100%;
+    }
+}</style>
 <div class="alert alert-secondary shadow-sm">
     <i class="fa-solid fa-circle-info me-2"></i> Burada sadece silinmiş veya arşive kaldırılmış kayıtlar görünür.
 </div>

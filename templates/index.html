@@ -3,10 +3,54 @@
 {% block baslik %}Güncel Hasta Listesi{% endblock %}
 
 {% block content %}
+<style>
+/* Mobile optimizations for index page */
+@media (max-width: 767px) {
+    /* Stack sorting buttons */
+    .sorting-buttons {
+        flex-direction: column !important;
+        width: 100%;
+    }
+    .sorting-buttons .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+
+    /* Compact stat cards */
+    .stat-card h2 {
+        font-size: 1.5rem !important;
+    }
+    .stat-card h6 {
+        font-size: 0.75rem !important;
+    }
+
+    /* Hide columns on mobile */
+    .table thead th:nth-child(1), /* Dosya */
+    .table tbody td:nth-child(1),
+    .table thead th:nth-child(3), /* TC */
+    .table tbody td:nth-child(3),
+    .table thead th:nth-child(4), /* Telefon */
+    .table tbody td:nth-child(4) {
+        display: none;
+    }
+
+    /* Stack action buttons */
+    .action-buttons .btn-group {
+        flex-direction: row !important;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+
+    .action-buttons .btn {
+        flex: 1;
+        min-width: 40px;
+    }
+}
+</style>
 
 <div class="row mb-4">
     <div class="col-md-3">
-        <div class="card bg-primary text-white p-3 shadow-sm">
+        <div class="card bg-primary text-white p-3 shadow-sm stat-card">
             <div class="d-flex justify-content-between align-items-center">
                 <div><h6 class="mb-0 opacity-75">Bekleyen Teslimat</h6><h2 class="fw-bold mt-2">{{ istatistik.toplam_bekleyen }}</h2></div>
                 <i class="fa-solid fa-truck-fast fa-2x opacity-50"></i>
@@ -14,7 +58,7 @@
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card bg-danger text-white p-3 shadow-sm">
+        <div class="card bg-danger text-white p-3 shadow-sm stat-card">
             <div class="d-flex justify-content-between align-items-center">
                 <div><h6 class="mb-0 opacity-75">Acil (≤ 2 Gün)</h6><h2 class="fw-bold mt-2">{{ istatistik.acil }}</h2></div>
                 <i class="fa-solid fa-triangle-exclamation fa-2x opacity-50"></i>
@@ -22,7 +66,7 @@
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card bg-success text-white p-3 shadow-sm">
+        <div class="card bg-success text-white p-3 shadow-sm stat-card">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <h6 class="mb-0 opacity-75">Üretimdeki Tabanlık</h6>
@@ -38,9 +82,9 @@
         </div>
     </div>
 </div>
-<div class="d-flex justify-content-between align-items-end mb-3 mt-4">
+<div class="d-flex justify-content-between align-items-end mb-3 mt-4 flex-column flex-md-row gap-2">
     <h5 class="fw-bold text-dark mb-0">Aktif İşler</h5>
-    <div class="btn-group shadow-sm">
+    <div class="btn-group shadow-sm sorting-buttons">
         <a href="/?sirala=yeni" class="btn btn-sm btn-light border"><i class="fa-solid fa-arrow-down-short-wide text-primary"></i> En Yeni Eklenen</a>
         <a href="/?sirala=acil" class="btn btn-sm btn-light border"><i class="fa-solid fa-clock text-danger"></i> Teslimatı Yaklaşan</a>
     </div>
@@ -138,7 +182,7 @@
                             </div>
                         {% endif %}
                     </td>
-                        <td class="text-end">
+                        <td class="text-end action-buttons">
     <div class="btn-group">
         {% if h.durum != 'Teslim Edildi' %}
         <a href="/hizli_teslim/{{ h.id }}" class="btn btn-sm btn-primary text-white" title="Hızlı Teslim Et" onclick="return confirm('Bu işi Teslim Edildi olarak işaretlemek istiyor musunuz?')">

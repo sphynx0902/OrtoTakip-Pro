@@ -10,3 +10,17 @@ static/uploads/*
 __pycache__/
 *.pyc
 venv/
+
+# Environment variables (sensitive data)
+.env
+.env.local
+.env.*.local
+
+# IDE and editor files
+.claude
+.vscode/
+.idea/
+
+# Docker volumes and data
+data/
+backups/

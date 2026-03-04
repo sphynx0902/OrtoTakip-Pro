@@ -2,6 +2,20 @@
 {% block baslik %}Teslim Edilen İşler{% endblock %}
 
 {% block content %}
+<style>
+@media (max-width: 767px) {
+    /* Hide checkbox column on mobile */
+    .table thead th:nth-child(1),
+    .table tbody td:nth-child(1) {
+        display: none;
+    }
+
+    /* Stack action buttons */
+    .table .btn-group {
+        flex-direction: row;
+        gap: 0.25rem;
+    }
+}</style>
 <form action="/toplu_arsivle" method="POST">
     
     <div class="d-flex justify-content-between mb-3">

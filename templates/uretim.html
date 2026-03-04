@@ -2,6 +2,17 @@
 {% block baslik %}🏭 Atölye Üretim Listesi{% endblock %}
 
 {% block content %}
+<style>
+@media (max-width: 767px) {
+    /* Make table more compact */
+    .table {
+        font-size: 0.8rem;
+    }
+
+    .table th, .table td {
+        padding: 0.5rem !important;
+    }
+}</style>
 
 <div class="d-flex justify-content-end mb-3 d-print-none">
     <button onclick="window.print()" class="btn btn-dark">
