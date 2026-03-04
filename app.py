@@ -334,4 +334,5 @@ def detay(id):
     return render_template('detay.html', h=hasta)
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    # host='0.0.0.0' kodu ağdaki tüm cihazlara yayını açar!
+    app.run(host='0.0.0.0', port=5000, debug=True)
